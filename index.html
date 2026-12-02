@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e60023">
+<title>PinSave - Pinterest Video Downloader</title>
+<meta name="description" content="PinSave helps you access Pinterest videos and download authorized video files easily.">
+<meta property="og:title" content="PinSave - Pinterest Video Downloader">
+<meta property="og:description" content="Open Pinterest pins and download authorized MP4 videos with a fast, private interface.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
+<style>
+:root{
+ --red:#e60023;--red-dark:#bd001d;--red-soft:#ffe7eb;
+ --bg:#f8f9fc;--surface:#ffffff;--text:#202124;--muted:#666;
+ --border:#eee;--hero-a:#ffffff;--hero-b:#fff3f4;--shadow:#00000012;
+}
+:root[data-theme="dark"]{
+ --bg:#121316;--surface:#1c1d21;--text:#f1f1f3;--muted:#a5a8ae;
+ --border:#2c2e33;--hero-a:#16171a;--hero-b:#25141a;--shadow:#00000060;--red-soft:#3a1019;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);transition:background .25s,color .25s}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;height:70px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 8%;border-bottom:1px solid var(--border)}
+.logo{font-size:26px;font-weight:800;color:var(--red);text-decoration:none}
+nav{display:flex;align-items:center;gap:22px}
+nav a{text-decoration:none;color:var(--muted);font-size:15px}
+nav a:hover{color:var(--red)}
+.theme-btn{background:transparent;border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:10px;font-size:16px}
+.theme-btn:hover{background:var(--red-soft)}
+.hero{min-height:580px;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px 20px;background:linear-gradient(135deg,var(--hero-a),var(--hero-b))}
+.content{max-width:760px;width:100%}
+.tag{color:var(--red);background:var(--red-soft);display:inline-block;padding:9px 17px;border-radius:30px;font-size:13px;margin-bottom:25px}
+h1{font-size:48px;line-height:1.2;margin-bottom:18px}
+h1 span{color:var(--red)}
+.subtitle{color:var(--muted);line-height:1.7;margin:0 auto 30px;max-width:600px}
+.download-box{background:var(--surface);padding:10px;border-radius:14px;display:flex;gap:6px;box-shadow:0 10px 35px var(--shadow);border:1px solid var(--border)}
+input{flex:1;min-width:0;border:0;outline:0;padding:17px;font-size:15px;background:transparent;color:var(--text)}
+input:focus-visible{outline:none}
+.download-box:focus-within{border-color:var(--red)}
+button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:16px 25px;font-weight:bold;cursor:pointer;font-size:15px;transition:background .2s}
+button:hover{background:var(--red-dark)}
+button:disabled{opacity:.6;cursor:not-allowed}
+button.ghost{background:var(--red-soft);color:var(--red)}
+button.ghost:hover{background:var(--red);color:#fff}
+#message{margin-top:20px;color:var(--muted);line-height:1.6;font-size:14px;min-height:24px}
+#message.error{color:#d93025}
+#message.success{color:#188038}
+.progress{display:none;margin-top:14px;height:10px;background:var(--border);border-radius:99px;overflow:hidden}
+.progress.show{display:block}
+.progress>div{height:100%;width:0;background:var(--red);transition:width .15s}
+.result{display:none;margin-top:24px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:left}
+.result.show{display:block}
+.result video{width:100%;max-height:420px;border-radius:10px;background:#000}
+.result .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.result .meta{font-size:13px;color:var(--muted);margin-top:10px;word-break:break-all}
+.history{margin-top:26px;text-align:left;display:none}
+.history.show{display:block}
+.history h3{font-size:14px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.history h3 button{padding:4px 10px;font-size:12px;border-radius:8px}
+.history ul{list-style:none}
+.history li{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.history li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.history li a{color:var(--red);text-decoration:none;white-space:nowrap}
+.features{padding:65px 8%;text-align:center}
+.features h2{font-size:30px;margin-bottom:35px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.card{background:var(--surface);padding:28px 20px;border-radius:15px;border:1px solid var(--border)}
+.card .emoji{font-size:35px;margin-bottom:15px}
+.card h3{margin-bottom:10px}
+.card p{color:var(--muted);line-height:1.6;font-size:14px}
+.steps{max-width:650px;margin:0 auto;text-align:left;color:var(--muted);line-height:1.9;padding-left:22px}
+.faq{max-width:700px;margin:0 auto;text-align:left}
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:10px;color:var(--muted);line-height:1.7;font-size:14px}
+.about-text{color:var(--muted);line-height:1.8;max-width:650px;margin:auto}
+footer{text-align:center;padding:30px;background:#202124;color:#fff;line-height:2}
+footer a{color:#ffb6c1;text-decoration:none}
+footer small{display:block;opacity:.7;max-width:640px;margin:8px auto 0;line-height:1.6}
+@media(max-width:600px){
+ header{padding:0 5%}
+ nav{gap:10px}
+ nav a{font-size:12px}
+ h1{font-size:34px}
+ .download-box{flex-direction:column}
+ input,button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+ <a class="logo" href="#home">♥ PinSave</a>
+ <nav aria-label="Main">
+  <a href="#home">Home</a>
+  <a href="#features">Features</a>
+  <a href="#how">How it works</a>
+  <a href="#faq">FAQ</a>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">🌙</button>
+ </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="content">
+  <div class="tag">✦ SIMPLE VIDEO ACCESS</div>
+  <h1>Pinterest Video <span>Downloader</span></h1>
+  <p class="subtitle">
+   Paste a Pinterest link or an authorized direct MP4 URL.
+   Preview the video and save it with a simple interface.
+  </p>
+
+  <div class="download-box">
+   <input id="videoUrl" type="url" inputmode="url" autocomplete="off"
+    placeholder="Paste your video URL here..." aria-label="Video URL">
+   <button id="pasteBtn" class="ghost" type="button">Paste</button>
+   <button id="goBtn" type="button">Continue →</button>
+  </div>
+
+  <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar"></div></div>
+  <div id="message" role="status" aria-live="polite">Supports authorized direct video files and Pinterest links.</div>
+
+  <div class="result" id="result">
+   <video id="player" controls playsinline preload="metadata"></video>
+   <div class="actions">
+    <button id="saveBtn" type="button">⬇ Save video</button>
+    <button id="clearBtn" class="ghost" type="button">Clear</button>
+   </div>
+   <div class="meta" id="meta"></div>
+  </div>
+
+  <div class="history" id="history">
+   <h3>Recent on this device <button class="ghost" id="clearHistory" type="button">Clear history</button></h3>
+   <ul id="historyList"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="features" id="features">
+ <h2>Why Choose PinSave?</h2>
+ <div class="cards">
+  <div class="card"><div class="emoji">⚡</div><h3>Fast Access</h3><p>Simple and lightweight, with live download progress.</p></div>
+  <div class="card"><div class="emoji">📱</div><h3>Mobile Friendly</h3><p>Works across mobile, tablet and desktop, with dark mode.</p></div>
+  <div class="card"><div class="emoji">🔒</div><h3>Privacy Focused</h3><p>No server, no tracking. Optional history stays on your device only.</p></div>
+  <div class="card"><div class="emoji">🎬</div><h3>Video Preview</h3><p>Preview authorized MP4 files before you save them.</p></div>
+ </div>
+</section>
+
+<section class="features" id="how">
+ <h2>How it works</h2>
+ <ol class="steps">
+  <li>Copy the link of a Pinterest pin or an MP4 URL you are allowed to download.</li>
+  <li>Paste it above and press Continue.</li>
+  <li>For direct MP4 files, preview the video and press Save video.</li>
+  <li>For Pinterest links, the pin opens so you can use Pinterest's own save options where permitted.</li>
+ </ol>
+</section>
+
+<section class="features" id="faq">
+ <h2>Frequently asked questions</h2>
+ <div class="faq">
+  <details><summary>Why does it say the server may not allow downloads?</summary>
+   <p>Some servers block downloads made from other websites (CORS). If that happens, use "Open in new tab" and save the video from your browser's menu.</p></details>
+  <details><summary>Is this legal?</summary>
+   <p>Download only content you own or have permission to save. Respect creators' copyright and Pinterest's Terms of Service.</p></details>
+  <details><summary>Is my history uploaded anywhere?</summary>
+   <p>No. Recent links are stored only in your browser's local storage and you can clear them at any time.</p></details>
+ </div>
+</section>
+
+<section class="features" id="about">
+ <h2>About PinSave</h2>
+ <p class="about-text">
+  PinSave is a simple web interface for accessing video content.
+  Always respect copyright and download only content you own
+  or have permission to save.
+ </p>
+</section>
+</main>
+
+<footer>
+ <p>© 2026 PinSave. All rights reserved.</p>
+ <p><a href="#about">About</a> · <a href="#features">Features</a> · <a href="#faq">FAQ</a></p>
+ <small>PinSave is not affiliated with or endorsed by Pinterest. Pinterest is a trademark of Pinterest, Inc.</small>
+</footer>
+
+<script>
+(function(){
+ const $ = id => document.getElementById(id);
+ const input=$("videoUrl"), message=$("message"), goBtn=$("goBtn"), pasteBtn=$("pasteBtn");
+ const progress=$("progress"), bar=$("bar"), result=$("result"), player=$("player");
+ const meta=$("meta"), saveBtn=$("saveBtn"), clearBtn=$("clearBtn");
+ const historyBox=$("history"), historyList=$("historyList");
+ const HKEY="pinsave_history_v1";
+ let currentBlobUrl=null, currentName="pinsave-video.mp4";
+
+ /* ---------- Safe storage helpers ---------- */
+ const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+ };
+
+ /* ---------- Theme ---------- */
+ const root=document.documentElement, themeBtn=$("themeBtn");
+ function applyTheme(t){
+  root.setAttribute("data-theme",t);
+  themeBtn.textContent=t==="dark"?"☀️":"🌙";
+ }
+ applyTheme(store.get("pinsave_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+ themeBtn.addEventListener("click",()=>{
+  const t=root.getAttribute("data-theme")==="dark"?"light":"dark";
+  applyTheme(t);store.set("pinsave_theme",t);
+ });
+
+ /* ---------- UI helpers ---------- */
+ function say(text,type){
+  message.textContent=text;
+  message.className=type||"";
+ }
+ function setProgress(p){
+  progress.classList.toggle("show",p!==null);
+  if(p!==null){
+   bar.style.width=p+"%";
+   progress.setAttribute("aria-valuenow",Math.round(p));
+  }
+ }
+ function setBusy(b){goBtn.disabled=b;goBtn.textContent=b?"Working…":"Continue →"}
+ function formatBytes(n){
+  if(!n)return "0 B";
+  const u=["B","KB","MB","GB"];const i=Math.min(Math.floor(Math.log(n)/Math.log(1024)),3);
+  return (n/Math.pow(1024,i)).toFixed(i?1:0)+" "+u[i];
+ }
+ function resetResult(){
+  if(currentBlobUrl){URL.revokeObjectURL(currentBlobUrl);currentBlobUrl=null}
+  player.removeAttribute("src");player.load();
+  result.classList.remove("show");meta.textContent="";
+ }
+ function filenameFrom(parsed){
+  const last=decodeURIComponent(parsed.pathname.split("/").pop()||"");
+  const clean=last.replace(/[^\w.\-]+/g,"_");
+  return /\.mp4$/i.test(clean)&&clean?clean:"pinsave-video.mp4";
+ }
+
+ /* ---------- History (local only) ---------- */
+ function loadHistory(){
+  try{return JSON.parse(store.get(HKEY)||"[]")}catch(e){return []}
+ }
+ function addHistory(url){
+  let h=loadHistory().filter(x=>x!==url);
+  h.unshift(url);h=h.slice(0,5);
+  store.set(HKEY,JSON.stringify(h));renderHistory();
+ }
+ function renderHistory(){
+  const h=loadHistory();
+  historyList.innerHTML="";
+  historyBox.classList.toggle("show",h.length>0);
+  h.forEach(u=>{
+   const li=document.createElement("li");
+   const s=document.createElement("span");s.textContent=u;s.title=u;
+   const a=document.createElement("a");a.href="#home";a.textContent="Reuse";
+   a.addEventListener("click",e=>{e.preventDefault();input.value=u;input.focus()});
+   li.append(s,a);historyList.appendChild(li);
+  });
+ }
+ $("clearHistory").addEventListener("click",()=>{store.del(HKEY);renderHistory()});
+ renderHistory();
+
+ /* ---------- Paste button ---------- */
+ pasteBtn.addEventListener("click",async()=>{
+  try{
+   const t=await navigator.clipboard.readText();
+   if(t){input.value=t.trim();input.focus();say("Link pasted. Press Continue.")}
+  }catch(e){
+   say("Clipboard access was blocked. Paste the link manually (Ctrl+V).","error");
+   input.focus();
+  }
+ });
+
+ /* ---------- Main logic ---------- */
+ async function processVideo(){
+  resetResult();setProgress(null);
+  const url=input.value.trim();
+
+  if(!url){say("Please paste a video URL first.","error");return}
+
+  let parsed;
+  try{
+   parsed=new URL(url);
+   if(parsed.protocol!=="https:")throw new Error("HTTPS required");
+  }catch(e){
+   say("Please enter a valid HTTPS URL.","error");return;
+  }
+
+  const host=parsed.hostname.toLowerCase();
+  const isPinterest=host==="pinterest.com"||host.endsWith(".pinterest.com")||host==="pin.it";
+
+  if(isPinterest){
+   say("Pinterest link detected. Opening the Pin in a new tab. Use Pinterest's own save/download options when permitted. This site does not extract protected media.");
+   window.open(url,"_blank","noopener,noreferrer");
+   addHistory(url);
+   return;
+  }
+
+  if(!/\.mp4$/i.test(parsed.pathname)){
+   say("Please use a direct MP4 video URL that you own or are authorized to download.","error");
+   return;
+  }
+
+  setBusy(true);say("Preparing your authorized video…");setProgress(0);
+
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),60000);
+  try{
+   const response=await fetch(url,{signal:ctrl.signal,referrerPolicy:"no-referrer",credentials:"omit"});
+   if(!response.ok)throw new Error("Download unavailable ("+response.status+")");
+
+   const total=parseInt(response.headers.get("content-length")||"0",10);
+   let blob;
+
+   if(response.body&&response.body.getReader){
+    const reader=response.body.getReader();
+    const chunks=[];let received=0;
+    while(true){
+     const {done,value}=await reader.read();
+     if(done)break;
+     chunks.push(value);received+=value.length;
+     if(total){
+      const p=Math.min(100,received/total*100);
+      setProgress(p);
+      say("Downloading… "+formatBytes(received)+" / "+formatBytes(total));
+     }else{
+      setProgress(null);progress.classList.add("show");bar.style.width="60%";
+      say("Downloading… "+formatBytes(received));
+     }
+    }
+    blob=new Blob(chunks,{type:response.headers.get("content-type")||"video/mp4"});
+   }else{
+    blob=await response.blob();
+   }
+
+   if(!blob.type.startsWith("video/"))throw new Error("Not a video file");
+
+   currentBlobUrl=URL.createObjectURL(blob);
+   currentName=filenameFrom(parsed);
+   player.src=currentBlobUrl;
+   meta.textContent=currentName+" · "+formatBytes(blob.size);
+   result.classList.add("show");
+   setProgress(100);
+   say("Video is ready. Preview it, then press Save video.","success");
+   addHistory(url);
+   result.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }catch(error){
+   setProgress(null);
+   if(error.name==="AbortError"){
+    say("The request timed out. Please try again.","error");
+   }else{
+    say("Could not access this video. The server may not allow browser downloads (CORS). You can try opening the link directly.","error");
+    const open=document.createElement("button");
+    open.type="button";open.className="ghost";open.style.marginTop="12px";
+    open.textContent="Open in new tab";
+    open.addEventListener("click",()=>window.open(url,"_blank","noopener,noreferrer"));
+    message.appendChild(document.createElement("br"));message.appendChild(open);
+   }
+  }finally{
+   clearTimeout(timer);setBusy(false);
+  }
+ }
+
+ saveBtn.addEventListener("click",()=>{
+  if(!currentBlobUrl)return;
+  const a=document.createElement("a");
+  a.href=currentBlobUrl;a.download=currentName;
+  document.body.appendChild(a);a.click();a.remove();
+  say("Your video download has started.","success");
+ });
+ clearBtn.addEventListener("click",()=>{resetResult();setProgress(null);input.value="";say("Cleared. Paste a new link to continue.")});
+ goBtn.addEventListener("click",processVideo);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter")processVideo()});
+ window.addEventListener("beforeunload",()=>{if(currentBlobUrl)URL.revokeObjectURL(currentBlobUrl)});
+})();
+</script>
+
+</body>
+</html>
